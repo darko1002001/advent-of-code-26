@@ -5,7 +5,7 @@ from .part_2 import solve
 
 def test_part_2_sample(load_text: LoadTextCallable):
     lines = load_text("input_test")
-    assert solve(lines) == -1
+    assert solve(lines) == 193050
 
 
 def test_part_2(load_text: LoadTextCallable):
