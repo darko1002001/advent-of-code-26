@@ -10,4 +10,4 @@ def test_part_2_sample(load_text: LoadTextCallable):
 
 def test_part_2(load_text: LoadTextCallable):
     lines = load_text("input")
-    assert solve(lines) == -1
+    assert solve(lines) == 142554384
