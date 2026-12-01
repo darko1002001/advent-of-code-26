@@ -1,27 +1,26 @@
-[tool.poetry]
+[project]
 name = "code"
 version = "1.0.0"
-description = ""
-authors = ["Your Name <you@example.com>"]
+description = "Advent of code challenges 2026"
 readme = "README.md"
-exclude = [
-    { path = "template" }
+requires-python = ">=3.15"
+dependencies = [
+    "numpy",
+    "shapely",
+    "z3-solver",
 ]
-[tool.poetry.dependencies]
-python = "^3.13"
-copier = "^9.4.1"
-pytest = "^8.3.3"
-numpy = "^2.2.0"
-shapely = "^2.1.2"
-z3 = "^0.2.0"
-z3-solver = "^4.15.4.0"
+
+[dependency-groups]
+dev = [
+    "copier",
+    "pytest",
+]
+
+[tool.uv]
+package = false
 
 [tool.pytest.ini_options]
 log_cli = true
 log_cli_level = "DEBUG"
 log_format = "%(message)s"
 addopts = "--ignore=template"
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
