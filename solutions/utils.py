@@ -1,6 +1,6 @@
 import re
 
-from solutions.types import Grid, ModifiableGrid
+from solutions.types import Coordinate, Grid, ModifiableGrid
 
 DIRECTIONS_MAP = {"R": (0, 1), "U": (-1, 0), "D": (1, 0), "L": (0, -1)}
 DIRECTIONS_ARROWS_MAP = {"v": (1, 0), "^": (-1, 0), ">": (0, 1), "<": (0, -1)}
@@ -34,3 +34,7 @@ def within_grid_bounds(grid: Grid, i: int, j: int) -> bool:
     if i < 0 or j < 0 or i >= len(grid) or j >= len(grid[0]):
         return False
     return True
+
+
+def manhattan_distance(a: Coordinate, b: Coordinate):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
