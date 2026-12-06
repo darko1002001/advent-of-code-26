@@ -12,4 +12,4 @@ def test_part_2_sample(load_text: LoadTextCallable):
 def test_part_2(load_text: LoadTextCallable):
     lines = load_text("input")
     known_coordinates = {"1": (47, 30), "2": (29, 59), "3": (56, 35)}
-    assert solve(lines, known_coordinates, "2026") == -1
+    assert solve(lines, known_coordinates, "2026") == (45, 57)

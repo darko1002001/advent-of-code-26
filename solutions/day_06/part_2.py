@@ -1,54 +1,80 @@
 import logging
 from collections import defaultdict, deque
+from typing import Callable
 
-from solutions import utils
-from solutions.types import Coordinate, Section
+from solutions.types import Coordinate, Graph, Section
 
 logger = logging.getLogger(__name__)
 
 
+# All 8 rotations/mirrors of a square grid.
+SYMMETRIES: list[Callable[[int, int], Coordinate]] = [
+    lambda x, y: (x, y),
+    lambda x, y: (-x, y),
+    lambda x, y: (x, -y),
+    lambda x, y: (-x, -y),
+    lambda x, y: (y, x),
+    lambda x, y: (-y, x),
+    lambda x, y: (y, -x),
+    lambda x, y: (-y, -x),
+]
+
+
 def solve(
-    inputs: Section, known_coordinates: dict[str, tuple[int, int]], wanted_id: str
-) -> tuple[int, int]:
+    inputs: Section, known_coordinates: dict[str, Coordinate], wanted_id: str
+) -> Coordinate:
     graph = build_graph(inputs)
-    distances = {
-        key: bfs(graph, key, coordinate)[wanted_id]
-        for key, coordinate in known_coordinates.items()
-    }
-    logger.debug(f"{distances=}")
+    local = local_coordinates(graph)
+    logger.debug(f"local {wanted_id=}: {local[wanted_id]}")
 
-    return locate(known_coordinates, distances)
+    for transform in SYMMETRIES:
+        offsets = set()
+        for key, (gx, gy) in known_coordinates.items():
+            lx, ly = transform(*local[key])
+            offsets.add((gx - lx, gy - ly))
 
+        if len(offsets) == 1:
+            ox, oy = offsets.pop()
+            tx, ty = transform(*local[wanted_id])
+            result = (tx + ox, ty + oy)
+            logger.debug(f"{result=}")
+            return result
 
-def locate(
-    known_coordinates: dict[str, tuple[int, int]], distances: dict[str, int]
-) -> tuple[int, int]:
-    reference_key = next(iter(known_coordinates))[0]
-
-    reference_x, reference_y = known_coordinates[reference_key]
-    reference_distance = distances[reference_key]
-
-    min_x, max_x = reference_x - reference_distance, reference_x + reference_distance
-    min_y, max_y = reference_y - reference_distance, reference_y + reference_distance
-
-    matches = []
-    for x in range(min_x, max_x + 1):
-        for y in range(min_y, max_y + 1):
-            candidate = (x, y)
-            if all(
-                distances[key] == utils.manhattan_distance(candidate, point)
-                for key, point in known_coordinates.items()
-            ):
-                matches.append(candidate)
-
-    logger.debug(matches)
-    return matches[0]
+    raise ValueError("no rotation/mirror fits the known coordinates")
 
 
-def bfs(graph: dict[str, set[str]], key: str, coordinate: Coordinate):
-    dist = {}
-    dist[key] = 0
-    q = deque([key])
+def local_coordinates(graph: Graph) -> dict[str, Coordinate]:
+    # Corners have 2 neighbors
+    corners = [n for n, neighbors in graph.items() if len(neighbors) == 2]
+    if len(corners) != 4:
+        raise ValueError(f"expected 4 corners, got {len(corners)}: {corners}")
+
+    origin = corners[0]
+    distances_origin = bfs(graph, origin)
+
+    # is closest to origin, can be 2 points in a square grid
+    side_corner = min(corners[1:], key=lambda c: distances_origin[c])
+
+    # A is the width or height of the grid
+    a = distances_origin[side_corner]
+    distances_side = bfs(graph, side_corner)
+
+    coordinates = {}
+    for node in graph:
+        do = distances_origin[node]  # = x + y
+        ds = distances_side[node]  # = (a - x) + y
+
+        x = (do - ds + a) // 2
+        y = (do + ds - a) // 2
+
+        coordinates[node] = (x, y)
+
+    return coordinates
+
+
+def bfs(graph: Graph, start: str) -> dict[str, int]:
+    dist = {start: 0}
+    q = deque([start])
     while q:
         u = q.popleft()
         for v in graph[u]:
