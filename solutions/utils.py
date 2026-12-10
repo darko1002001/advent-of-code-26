@@ -30,10 +30,9 @@ def read_non_whitespace(value: str) -> list[str]:
     return list(i.group(1) for i in iter_)
 
 
-def within_grid_bounds(grid: Grid, i: int, j: int) -> bool:
-    if i < 0 or j < 0 or i >= len(grid) or j >= len(grid[0]):
-        return False
-    return True
+def in_grid_bounds(grid: Grid, item: Coordinate) -> bool:
+    i, j = item
+    return 0 <= i < len(grid) and 0 <= j < len(grid[0])
 
 
 def manhattan_distance(a: Coordinate, b: Coordinate):
